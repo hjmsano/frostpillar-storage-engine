@@ -4,8 +4,14 @@ Thank you for your interest in contributing! This guide explains how to get star
 
 ## Requirements
 
-- Node.js `>=24.0.0`
-- pnpm `>=10.0.0`
+- Node.js 26 (see `.nvmrc`)
+- pnpm 12 (the exact version is pinned in `package.json`)
+
+The published package supports Node.js 24 and later, and CI tests both versions.
+
+Instead of installing these tools, you can open the repository in VS Code or GitHub Codespaces and choose **Reopen in Container**. The Dev Container installs the dependencies for you.
+
+Dependencies use exact versions, and GitHub Actions use full commit SHAs. Dependabot proposes updates, and they merge automatically when all checks pass.
 
 ## Setup
 
