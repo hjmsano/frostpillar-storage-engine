@@ -1,4 +1,6 @@
 engineStrict: true
+# "pnpm add" must not write ^ ranges.
+saveExact: true
 # 5 days, the same as the Dependabot cooldown.
 minimumReleaseAge: 7200
 minimumReleaseAgeExclude:

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { parse } from 'yaml';
@@ -47,4 +47,35 @@ test('tsc is TypeScript 7 and tools import the TypeScript 6 API', () => {
   );
   assert.match(installedVersion('typescript-7'), /^7\./);
   assert.match(installedVersion('typescript'), /^6\./);
+});
+
+test('dependencies are pinned to exact versions with SHA-512 hashes', () => {
+  const unpinned = Object.entries({
+    ...packageJson.dependencies,
+    ...packageJson.devDependencies,
+  }).filter(
+    ([, spec]) => !/^(npm:(@[^/@]+\/)?[^/@]+@)?\d+\.\d+\.\d+$/.test(spec),
+  );
+  assert.deepEqual(unpinned, []);
+  assert.equal(parse(readRepoFile('pnpm-workspace.yaml')).saveExact, true);
+
+  const resolutions =
+    readRepoFile('pnpm-lock.yaml').match(/resolution: \{.*\}/g) ?? [];
+  assert.ok(resolutions.length > 0);
+  assert.deepEqual(
+    resolutions.filter((entry) => !entry.includes('integrity: sha512-')),
+    [],
+  );
+});
+
+test('GitHub Actions are pinned to commit SHAs with a version comment', () => {
+  for (const file of readdirSync('.github/workflows')) {
+    const uses =
+      readRepoFile('.github/workflows', file).match(/^\s*(- )?uses:.*$/gm) ??
+      [];
+    assert.deepEqual(
+      uses.filter((line) => !/@[0-9a-f]{40} # v\d+\.\d+\.\d+$/.test(line)),
+      [],
+    );
+  }
 });

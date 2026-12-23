@@ -17,8 +17,7 @@ export type AutoCommitFrequencyInput =
 
 export type SupportedValue = string | number | boolean | null;
 export type SupportedNestedValue =
-  | SupportedValue
-  | { [key in string]: SupportedNestedValue };
+  SupportedValue | { [key in string]: SupportedNestedValue };
 export type RecordPayload = { [key in string]: SupportedNestedValue };
 
 export interface DatastoreKeyDefinition<TKey = unknown, TInput = TKey> {
@@ -108,8 +107,7 @@ export interface FileTargetByDirectoryConfig {
 }
 
 export type FileTargetConfig =
-  | FileTargetByPathConfig
-  | FileTargetByDirectoryConfig;
+  FileTargetByPathConfig | FileTargetByDirectoryConfig;
 
 export interface FileBackendConfig {
   target?: FileTargetConfig;
