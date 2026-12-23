@@ -43,7 +43,7 @@ const testTargets = normalizeTestTargets();
 
 const tscCliPath = path.resolve(
   repositoryRoot,
-  'node_modules/typescript/bin/tsc',
+  'node_modules/typescript-7/bin/tsc',
 );
 const buildResult = spawnSync(
   process.execPath,

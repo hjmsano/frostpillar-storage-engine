@@ -1,5 +1,7 @@
-minimumReleaseAge: 10080
+engineStrict: true
+# 5 days, the same as the Dependabot cooldown.
+minimumReleaseAge: 7200
 minimumReleaseAgeExclude:
   - '@frostpillar/*'
-onlyBuiltDependencies:
-  - esbuild
+allowBuilds:
+  esbuild: true

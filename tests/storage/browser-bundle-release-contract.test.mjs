@@ -12,7 +12,7 @@ const readRepositoryFile = async (relativePath) => {
 const runBundleTypecheck = () => {
   const tscCliPath = path.resolve(
     process.cwd(),
-    'node_modules/typescript/bin/tsc',
+    'node_modules/typescript-7/bin/tsc',
   );
   const bundleTsconfigPath = path.resolve(
     process.cwd(),

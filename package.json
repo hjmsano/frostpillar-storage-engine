@@ -97,7 +97,8 @@
     "prettier": "^3.2.5",
     "textlint": "^15.5.2",
     "textlint-rule-preset-ja-technical-writing": "^12.0.2",
-    "typescript": "^5.9.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-7": "npm:typescript@^7.1.2",
     "typescript-eslint": "^8.56.1",
     "yaml": "^2.9.0"
   },
@@ -105,7 +106,7 @@
     "registry": "https://registry.npmjs.org",
     "access": "public"
   },
-  "packageManager": "pnpm@10.30.3",
+  "packageManager": "pnpm@12.30.1+sha512.d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9",
   "dependencies": {
     "@frostpillar/frostpillar-btree": "0.2.9"
   }

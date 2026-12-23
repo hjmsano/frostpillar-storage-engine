@@ -39,7 +39,7 @@ test('ci workflow runs lint-and-test on a single ubuntu runner', async () => {
   );
 });
 
-test('ci workflow keeps Node.js 24 with pnpm cache and frozen lockfile', async () => {
+test('ci workflow uses Node.js 26 with pnpm cache and frozen lockfile', async () => {
   const workflow = await readCiWorkflow();
   const steps = workflow.jobs['lint-and-test'].steps;
 
@@ -47,7 +47,7 @@ test('ci workflow keeps Node.js 24 with pnpm cache and frozen lockfile', async (
     (step) => step.with?.['node-version'] !== undefined,
   );
   assert.ok(nodeSetup, 'a Node.js setup step is required');
-  assert.equal(nodeSetup.with['node-version'], '24.x');
+  assert.equal(nodeSetup.with['node-version'], '26.x');
   assert.equal(nodeSetup.with.cache, 'pnpm');
 
   const runCommands = steps
