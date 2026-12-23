@@ -1,8 +1,8 @@
 # Spec: GitHub Actions CI and Release Pipeline
 
 Status: Active
-Version: 0.6
-Last Updated: 2026-07-03
+Version: 0.7
+Last Updated: 2026-12-23
 
 ## 1. Scope
 
@@ -24,6 +24,7 @@ Repository MUST define:
 
 - `.github/workflows/ci.yml`
 - `.github/workflows/ci-release.yml`
+- `.github/workflows/auto-merge.yml` (see `06_ToolchainAndDependencyAutomation.md`)
 
 ## 3. CI Workflow Contract (`ci.yml`)
 
@@ -43,11 +44,12 @@ Job contract:
 
 - one `lint-and-test` job on `ubuntu-latest` (single OS, matching the CI convention of the Frostpillar package family, e.g. `frostpillar-btree`).
 - an OS matrix MUST NOT be used; platform-specific behavior is addressed per feature, not by blanket matrix runs.
-- Node.js version MUST be `24.x`.
-- steps run in order:
+- Node.js version MUST be `26.x`.
+- a separate `test-node-24` job MUST run `pnpm test` on Node.js `24.x`, the oldest version the package supports.
+- `lint-and-test` steps run in order:
   1. checkout
   2. setup pnpm (no auto-install)
-  3. setup Node.js `24.x` with pnpm cache
+  3. setup Node.js `26.x` with pnpm cache
   4. `pnpm install --frozen-lockfile`
   5. `pnpm check`
 
@@ -72,7 +74,7 @@ Job contract:
   1. Run Release Please action targeting `main` branch
   2. checkout release tag (conditional: `release_created == 'true'`)
   3. setup pnpm (no auto-install, conditional)
-  4. setup Node.js `24.x` with pnpm cache and npm registry (conditional)
+  4. setup Node.js `26.x` with pnpm cache and npm registry (conditional)
   5. `pnpm install --frozen-lockfile` (conditional)
   6. `pnpm check` (conditional)
   7. `pnpm build` (conditional)
@@ -126,6 +128,7 @@ Required:
 
 | Version | Date       | Summary                                                                                                  |
 | ------- | ---------- | -------------------------------------------------------------------------------------------------------- |
+| 0.7     | 2026-12-23 | Move CI and release to Node.js 26, add a Node.js 24 test job and the auto-merge workflow.                |
 | 0.6     | 2026-07-03 | Remove OS matrix; single `ubuntu-latest` job to match Frostpillar family CI convention.                   |
 | 0.5     | 2026-07-03 | Add `pull_request` trigger, restrict `push` to `main`, add OS matrix (ubuntu + macos, `fail-fast: false`). |
 | 0.4     | 2026-04-04 | Switch publish target from GitHub Packages to npmjs.org (OIDC), release branch from `release` to `main`. |

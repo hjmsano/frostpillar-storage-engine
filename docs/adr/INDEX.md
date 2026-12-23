@@ -78,6 +78,7 @@ Numbering policy:
 - [0042_GitHubActions_CI_and_TagRelease_Pipeline.md](./0042_GitHubActions_CI_and_TagRelease_Pipeline.md)
 - [0044_ES2020_BrowserBundleTarget_and_IIFE_Stability.md](./0044_ES2020_BrowserBundleTarget_and_IIFE_Stability.md)
 - [0045_DualChannelPublishSeparation_for_Npm_and_BrowserReleaseAsset.md](./0045_DualChannelPublishSeparation_for_Npm_and_BrowserReleaseAsset.md)
+- [0058_Node26Toolchain_ShaPinning_and_Dependabot.md](./0058_Node26Toolchain_ShaPinning_and_Dependabot.md)
 
 ## Superseded
 
