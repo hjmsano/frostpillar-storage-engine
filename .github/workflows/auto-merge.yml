@@ -1,0 +1,71 @@
+name: Auto-merge Dependabot
+
+# Runs only when Dependabot pushes one of its own branches, so other pull
+# requests never create a run. Dependabot's token is read-only by default;
+# the permissions key below raises it.
+# This workflow never checks out or executes pull request code.
+on:
+  push:
+    branches:
+      - 'dependabot/**'
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+
+concurrency:
+  group: auto-merge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  auto-merge:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      HEAD_REF: ${{ github.ref_name }}
+      HEAD_SHA: ${{ github.sha }}
+      BASE_REF: main
+      SELF_JOB: ${{ github.job }}
+      # Without this, a fast third-party check could pass before CI registers.
+      REQUIRED_CHECK: lint-and-test
+    steps:
+      - name: Wait for all checks, then merge
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 70); do
+            runs=$(gh api "repos/${REPO}/commits/${HEAD_SHA}/check-runs?per_page=100" \
+              --jq '[.check_runs[] | select(.name != env.SELF_JOB) | {name, status, conclusion}]')
+            pending=$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")
+            failed=$(jq -r '.[] | select(.status == "completed" and (.conclusion | IN("success","neutral","skipped") | not)) | "\(.name): \(.conclusion)"' <<<"$runs")
+            ci_passed=$(jq 'any(.[]; .name == env.REQUIRED_CHECK and .conclusion == "success")' <<<"$runs")
+            # Dependabot opens the PR shortly after pushing the branch.
+            pr=$(gh api "repos/${REPO}/pulls?state=open&base=${BASE_REF}&head=${OWNER}:${HEAD_REF}" \
+              --jq '.[] | select(.user.login == "dependabot[bot]" and .head.sha == env.HEAD_SHA) | .number')
+
+            if [ -n "$failed" ]; then
+              echo "::error::Failing checks detected; not merging."
+              echo "$failed"
+              exit 1
+            fi
+            if [ "$ci_passed" = true ] && [ "$pending" -eq 0 ] && [ -n "$pr" ]; then
+              # CI tested this head alone. If main moved since, git may combine files
+              # (e.g. the lockfile) into a result that no CI run has tested.
+              behind=$(gh api "repos/${REPO}/compare/${BASE_REF}...${HEAD_SHA}" --jq '.behind_by')
+              if [ "$behind" -ne 0 ]; then
+                echo "::error::PR #${pr} is ${behind} commits behind ${BASE_REF}; not merging. Comment '@dependabot rebase' on the PR to retry."
+                exit 1
+              fi
+              echo "All checks passed; merging PR #${pr}."
+              gh pr merge "$pr" --repo "$REPO" --merge --delete-branch --match-head-commit "$HEAD_SHA"
+              exit 0
+            fi
+            echo "Attempt ${attempt}: PR ${pr:-not open yet}, ${REQUIRED_CHECK} passed: ${ci_passed}, ${pending} pending; waiting..."
+            sleep 30
+          done
+          echo "::error::Timed out waiting for checks; not merging."
+          exit 1

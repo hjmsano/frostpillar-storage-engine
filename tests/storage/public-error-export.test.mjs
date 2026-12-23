@@ -18,7 +18,7 @@ const ensureBuild = async () => {
   buildPromise = Promise.resolve().then(() => {
     const tscCliPath = path.resolve(
       process.cwd(),
-      'node_modules/typescript/bin/tsc',
+      'node_modules/typescript-7/bin/tsc',
     );
     const result = spawnSync(
       process.execPath,

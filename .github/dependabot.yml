@@ -1,0 +1,50 @@
+version: 2
+updates:
+  # pnpm projects are served by the "npm" ecosystem.
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'daily'
+    cooldown:
+      default-days: 5
+      # Our own packages need no waiting time, as in pnpm-workspace.yaml.
+      exclude:
+        - '@frostpillar/*'
+    # Release Please proposes a release for "fix", but not for "chore".
+    commit-message:
+      prefix: 'fix'
+      prefix-development: 'chore'
+    # One PR for minor and patch updates of development packages: separate PRs
+    # all edit pnpm-lock.yaml. Major and runtime updates stay separate.
+    groups:
+      npm-dev-minor-patch:
+        dependency-type: 'development'
+        update-types:
+          - 'minor'
+          - 'patch'
+    ignore:
+      # typescript-eslint needs the TypeScript 6 API. TypeScript 7 is installed
+      # as "typescript-7" and provides tsc.
+      - dependency-name: 'typescript'
+        update-types:
+          - 'version-update:semver-major'
+      # The package supports Node 24, so the types must match it.
+      - dependency-name: '@types/node'
+        update-types:
+          - 'version-update:semver-major'
+
+  # Scans .github/workflows for action references.
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'daily'
+    cooldown:
+      default-days: 5
+    commit-message:
+      prefix: 'chore'
+    # One PR for all actions: separate PRs edit the same workflow files, and
+    # GITHUB_TOKEN cannot merge a PR that needs a combined workflow file.
+    groups:
+      github-actions:
+        patterns:
+          - '*'

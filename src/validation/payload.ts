@@ -121,7 +121,7 @@ export const deepFreezePayload = (payload: RecordPayload): RecordPayload => {
       typeof value === 'object' &&
       !Object.isFrozen(value)
     ) {
-      deepFreezePayload(value as RecordPayload);
+      deepFreezePayload(value);
     }
   }
 
