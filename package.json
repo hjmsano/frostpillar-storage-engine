@@ -95,7 +95,7 @@
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "prettier": "3.10.3",
-    "textlint": "16.2.1",
+    "textlint": "16.2.2",
     "textlint-rule-preset-ja-technical-writing": "12.1.0",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "typescript-7": "npm:typescript@7.1.2",
